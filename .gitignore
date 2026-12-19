@@ -1,0 +1,6 @@
+/target
+/data
+/ui/dist
+*.log
+# Secretos locales (contraseña del panel, tokens)
+.env

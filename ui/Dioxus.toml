@@ -1,0 +1,9 @@
+[application]
+name = "ferroproxy-ui"
+
+[web.app]
+title = "FerroProxy"
+
+[web.watcher]
+reload_html = true
+watch_path = ["src"]

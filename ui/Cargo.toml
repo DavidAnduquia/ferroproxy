@@ -1,0 +1,23 @@
+[package]
+name = "pm-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+shared.workspace = true
+serde.workspace = true
+dioxus = { version = "=0.7.9", default-features = false, features = [
+    "web",
+    "launch",
+    "macro",
+    "html",
+    "signals",
+    "hooks",
+    "asset",
+    "document",
+] }
+gloo-net = { version = "0.8", default-features = false, features = ["http", "json"] }
+gloo-timers = { version = "0.3", features = ["futures"] }
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Storage", "Document", "Element"] }

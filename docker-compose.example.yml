@@ -1,0 +1,23 @@
+# Ejemplo de despliegue con la imagen de Docker Hub.
+# Copia como docker-compose.yml, ajusta el namespace si hace falta y define
+# PM_ADMIN_PASSWORD en un archivo .env (ver .env.example) o en el entorno.
+services:
+  ferroproxy:
+    image: DavidAnduquia/ferroproxy:latest
+    container_name: ferroproxy
+    restart: unless-stopped
+    ports:
+      - "80:80"          # proxy HTTP + reto ACME HTTP-01
+      - "443:443"        # proxy HTTPS
+      - "127.0.0.1:81:81" # panel: solo localhost (o cambia por tu IP de VPN/LAN)
+    environment:
+      # Obligatoria: si falta o está vacía, `docker compose` se detiene y
+      # explica qué pasó (no hay contraseña por defecto).
+      PM_ADMIN_PASSWORD: "${PM_ADMIN_PASSWORD:?define PM_ADMIN_PASSWORD en .env o en el entorno}"
+      RUST_LOG: "info"
+    volumes:
+      - ferroproxy-data:/var/lib/ferroproxy
+
+volumes:
+  ferroproxy-data:
+

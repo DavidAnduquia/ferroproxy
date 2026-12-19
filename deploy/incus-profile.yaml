@@ -1,0 +1,15 @@
+name: ferroproxy
+description: FerroProxy - proxy inverso y gestor de certificados
+config:
+  limits.cpu: "1"
+  limits.memory: 256MiB
+  security.nesting: "false"
+devices:
+  eth0:
+    name: eth0
+    network: incusbr0
+    type: nic
+  root:
+    path: /
+    pool: default
+    type: disk
