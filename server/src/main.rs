@@ -309,6 +309,14 @@ async fn accept_tls(
                 }
             };
 
+            // ¿El handshake verificó un certificado de cliente? (solo si el SNI
+            // correspondía a un host mTLS).
+            let has_client_cert = tls_stream
+                .get_ref()
+                .1
+                .peer_certificates()
+                .is_some_and(|certs| !certs.is_empty());
+
             // 2) IO con timeout de inactividad y plazo para la primera petición.
             let idle = (config.body_idle_timeout_secs > 0)
                 .then(|| std::time::Duration::from_secs(config.body_idle_timeout_secs));
@@ -323,6 +331,9 @@ async fn accept_tls(
                     let app = app.clone();
                     let progress = progress.clone();
                     request.extensions_mut().insert(ConnectInfo(peer));
+                    request
+                        .extensions_mut()
+                        .insert(crate::proxy::ClientCertPresent(has_client_cert));
                     async move {
                         let request = request.map(axum::body::Body::new);
                         let response = app.oneshot(request).await;

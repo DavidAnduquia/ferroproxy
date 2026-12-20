@@ -159,8 +159,10 @@ pub async fn forward(
             HeaderValue::from_static("max-age=31536000; includeSubDomains"),
         );
     }
-    // Anuncia HTTP/3 (Alt-Svc) cuando el listener QUIC está activo.
-    if state.config.http3 && scheme == Scheme::Https {
+    // Anuncia HTTP/3 (Alt-Svc) cuando el listener QUIC está activo, salvo en
+    // hosts mTLS: por QUIC aún no se exige el certificado de cliente y sería
+    // anunciarles un transporte que luego se rechaza.
+    if state.config.http3 && scheme == Scheme::Https && !host.mtls_enabled {
         if let Ok(value) = HeaderValue::from_str(&format!(
             "h3=\":{}\"; ma=86400",
             state.config.https_addr.port()

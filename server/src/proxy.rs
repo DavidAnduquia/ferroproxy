@@ -26,6 +26,14 @@ impl Scheme {
     }
 }
 
+/// Indica si la conexión TLS presentó un certificado de cliente.
+///
+/// La verifica el handshake (rustls) cuando el SNI corresponde a un host
+/// mTLS; el handler la necesita porque el enrutado va por `Host` y un cliente
+/// podría usar otro SNI.
+#[derive(Clone, Copy)]
+pub struct ClientCertPresent(pub bool);
+
 struct Route {
     host: Arc<ProxyHost>,
     /// Plan del host (rutas por path + pool de upstreams), calculado al recargar.
@@ -202,6 +210,12 @@ fn effective_access(route: &Route) -> AccessRules<'_> {
     }
 }
 
+/// ¿Se debe rechazar la petición por exigir el host mTLS y no haber
+/// certificado de cliente verificado?
+fn mtls_unverified(host: &ProxyHost, client_cert_present: bool) -> bool {
+    host.mtls_enabled && !client_cert_present
+}
+
 /// Handler único del proxy inverso (puerto 80 y 443).
 pub async fn handle(
     State(state): State<AppState>,
@@ -259,6 +273,20 @@ pub async fn handle(
         )
             .into_response();
     };
+
+    // mTLS: se comprueba que el handshake verificó un certificado de cliente.
+    // No basta con el SNI (el enrutado va por Host) y HTTP/3 aún no lo aplica.
+    let client_cert_present = req
+        .extensions()
+        .get::<ClientCertPresent>()
+        .is_some_and(|cert| cert.0);
+    if mtls_unverified(&route.host, client_cert_present) {
+        return (
+            StatusCode::FORBIDDEN,
+            "FerroProxy: este host exige certificado de cliente (mTLS); conéctate por HTTPS/TCP presentando tu certificado\n",
+        )
+            .into_response();
+    }
 
     // Reglas efectivas de acceso (lista asignada o configuración del host).
     let access = effective_access(&route);
@@ -652,5 +680,19 @@ mod tests {
             Vec::new(),
         );
         assert_eq!(table.find("dup.test.local").expect("ruta").host.id, 1);
+    }
+
+    #[test]
+    fn mtls_exige_certificado_de_cliente() {
+        let mut host = proxy_host(1, &["a.test.local"], true);
+        host.mtls_enabled = true;
+        // Sin certificado verificado se rechaza (cubre HTTP/3 y SNI distinto).
+        assert!(mtls_unverified(&host, false));
+        // Con certificado verificado se permite.
+        assert!(!mtls_unverified(&host, true));
+        // Sin mTLS no se rechaza nunca.
+        host.mtls_enabled = false;
+        assert!(!mtls_unverified(&host, false));
+        assert!(!mtls_unverified(&host, true));
     }
 }

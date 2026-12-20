@@ -136,6 +136,10 @@ async fn serve_request(
     // Mismo contrato que el listener HTTPS: el handler espera estas extensiones.
     parts.extensions.insert(ConnectInfo(peer));
     parts.extensions.insert(Scheme::Https);
+    // QUIC aún no verifica certificado de cliente: los hosts mTLS se rechazan.
+    parts
+        .extensions
+        .insert(crate::proxy::ClientCertPresent(false));
     let request = Request::from_parts(parts, Body::from(buffer));
 
     let response = router
@@ -187,7 +191,21 @@ mod tests {
 
         let endpoint = endpoint("127.0.0.1:0".parse()?, Arc::new(server_tls), 0)?;
         let addr = endpoint.local_addr()?;
-        let router = Router::new().route("/", get(|| async { "hola h3" }));
+        // El handler exige la extensión que inserta el listener h3: así se
+        // verifica de verdad que llega por el camino QUIC.
+        async fn marcado(
+            axum::extract::Extension(cert): axum::extract::Extension<
+                crate::proxy::ClientCertPresent,
+            >,
+        ) -> &'static str {
+            // El listener h3 nunca presenta certificado de cliente.
+            if cert.0 {
+                "con certificado"
+            } else {
+                "sin certificado h3"
+            }
+        }
+        let router = Router::new().route("/", get(marcado));
         tokio::spawn(async move {
             let _ = serve_endpoint(
                 endpoint,
@@ -229,7 +247,7 @@ mod tests {
         while let Some(chunk) = stream.recv_data().await? {
             body.extend_from_slice(chunk.chunk());
         }
-        assert_eq!(String::from_utf8(body)?, "hola h3");
+        assert_eq!(String::from_utf8(body)?, "sin certificado h3");
         Ok(())
     }
 }
