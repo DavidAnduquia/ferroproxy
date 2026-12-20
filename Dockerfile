@@ -62,6 +62,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /out/ferroproxy /usr/local/bin/ferroproxy
 COPY --from=builder /out/ui /opt/ferroproxy/ui
+# La licencia y el NOTICE viajan con la imagen (Apache-2.0 lo exige al redistribuir).
+COPY --from=builder /src/LICENSE /usr/share/doc/ferroproxy/LICENSE
+COPY --from=builder /src/NOTICE /usr/share/doc/ferroproxy/NOTICE
 
 # Puertos 80/443 son privilegiados: damos solo esa capacidad al binario y
 # corremos como usuario sin shell. Docker incluye NET_BIND_SERVICE por defecto.

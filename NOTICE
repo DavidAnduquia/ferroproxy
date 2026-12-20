@@ -1,0 +1,8 @@
+FerroProxy
+Copyright 2026 David Anduquia
+
+Este producto es un proxy inverso con panel de administración y gestor de
+certificados TLS, distribuido bajo la Apache License 2.0.
+
+Las dependencias de terceros (crates de Rust) se distribuyen bajo sus propias
+licencias y no forman parte de este NOTICE.

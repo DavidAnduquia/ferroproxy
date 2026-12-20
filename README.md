@@ -1,7 +1,7 @@
 # <img src="ui/assets/logo-1.png" width="28" alt="FerroProxy"> FerroProxy
 
 [![Release](https://img.shields.io/github/v/release/DavidAnduquia/ferroproxy?label=release)](https://github.com/DavidAnduquia/ferroproxy/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Docker](https://img.shields.io/badge/docker-ferroproxy-blue?logo=docker)](https://hub.docker.com/r/DavidAnduquia/ferroproxy)
 
 > [!WARNING]
@@ -12,6 +12,10 @@
 FerroProxy es un **proxy inverso con panel de administración y gestor de
 certificados TLS**, escrito en Rust. Una alternativa ligera a Nginx Proxy
 Manager pensada para homelab, clústeres Incus y servidores caseros:
+
+> **Misión**: que ningún desarrollador ni administrador de sistemas tenga
+> que sufrir procesos complejos para gestionar SSL, hosts y (en camino) DDNS
+> desde un mismo lugar.
 
 - Un **único binario** con la UI incluida: sin Node, sin base de datos.
 - **Estado en un solo JSON** (`state.json`) + PEMs en disco: fácil de respaldar.
@@ -270,7 +274,25 @@ Issues y pull requests son bienvenidos. Antes de abrir un PR:
   **cifrado** y nunca lo publiques en git (ya está en `.gitignore`).
 - Reporta vulnerabilidades de forma privada en lugar de abrir un issue público.
 
+## Filosofía
+
+Es gratis. Lo mantendré mientras pueda: este proyecto no busca dinero, solo
+cumplir mi deseo de ser recordado en un mundo donde la memoria RAM es accesible
+pero nunca suficiente.
+
+Si te preocupan los recursos de tu PC hasta el punto de parecer un tacaño
+extremo, de los que se preocupan por cada byte de consumo de RAM y CPU, este
+proyecto está pensado para ti.
+
 ## Licencia
 
-MIT. Ver `LICENSE`.
+Apache License 2.0. Ver `LICENSE`.
+
+> La versión 0.1.0 se publicó bajo MIT; desde entonces el proyecto usa Apache-2.0.
+
+---
+
+> **Aviso**: FerroProxy no está afiliado a otros proyectos con el mismo nombre.
+> Es un proyecto independiente: cualquier parecido con otros productos o
+> repositorios llamados "FerroProxy" es solo coincidencia de nombre.
 
