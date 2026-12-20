@@ -170,6 +170,11 @@ impl<T> IdleTimeoutIo<T> {
     }
 
     fn renew(&mut self) {
+        // Sin timeouts configurados no hay nada que renovar (evita resetear el
+        // temporizador en cada lectura/escritura).
+        if self.idle.is_none() && self.first_request.is_none() {
+            return;
+        }
         let now = Instant::now();
         let mut next = self.idle.map(|idle| now + idle);
         if !self.progress.is_served() {

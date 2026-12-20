@@ -11,7 +11,7 @@ mod routing;
 mod streams;
 
 pub use http::forward;
-pub use routing::{normalize_prefix, HostPlan};
+pub use routing::{normalize_path, normalize_prefix, HostPlan};
 pub use streams::StreamManager;
 
 /// Autoridad (`host:puerto`) de un upstream, con IPv6 entre corchetes.

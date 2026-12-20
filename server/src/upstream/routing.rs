@@ -95,6 +95,34 @@ fn matches(prefix: &str, path: &str) -> bool {
     path == prefix || (path.starts_with(prefix) && path.as_bytes().get(prefix.len()) == Some(&b'/'))
 }
 
+/// Normaliza una ruta según RFC 3986 (resuelve `.` y `..`).
+///
+/// Se usa para decidir el upstream: así `/api/../admin` no coincide con la
+/// regla `/api` y no se puede saltar el enrutado con segmentos relativos.
+pub fn normalize_path(path: &str) -> std::borrow::Cow<'_, str> {
+    // Camino común: sin segmentos `.` ni barras dobles no hay nada que resolver
+    // y se devuelve prestado sin reservar memoria.
+    if !path.contains("/.") && !path.contains("//") {
+        return std::borrow::Cow::Borrowed(path);
+    }
+    let mut out: Vec<&str> = Vec::new();
+    let trailing = path.ends_with('/');
+    for segment in path.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                out.pop();
+            }
+            other => out.push(other),
+        }
+    }
+    let mut result = format!("/{}", out.join("/"));
+    if trailing && result != "/" {
+        result.push('/');
+    }
+    std::borrow::Cow::Owned(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +183,23 @@ mod tests {
         assert_eq!(normalize_prefix("api"), "/api");
         assert_eq!(normalize_prefix(""), "/");
         assert_eq!(normalize_prefix("/"), "/");
+    }
+
+    #[test]
+    fn normaliza_rutas_con_segmentos_relativos() {
+        assert_eq!(normalize_path("/api/../admin").as_ref(), "/admin");
+        assert_eq!(normalize_path("/api/./hola").as_ref(), "/api/hola");
+        assert_eq!(normalize_path("//doble//barra").as_ref(), "/doble/barra");
+        assert_eq!(normalize_path("/a/b/../../c").as_ref(), "/c");
+        assert_eq!(normalize_path("/a/").as_ref(), "/a/");
+        assert_eq!(normalize_path("/").as_ref(), "/");
+        // Camino limpio: no se reserva memoria (se devuelve prestado).
+        assert!(matches!(
+            normalize_path("/api/hola"),
+            std::borrow::Cow::Borrowed(_)
+        ));
+        // La regla /api no debe coincidir con /api/../admin normalizado.
+        assert!(!matches("/api", normalize_path("/api/../admin").as_ref()));
     }
 
     #[test]

@@ -452,7 +452,10 @@ pub async fn handle(
     }
 
     // Plan del host: ruta por path (prefijo más largo) y destino del pool.
-    let path_match = route.plan.pick(req.uri().path());
+    // Se decide con la ruta normalizada (RFC 3986): /api/../admin no coincide
+    // con la regla /api.
+    let normalized_path = crate::upstream::normalize_path(req.uri().path());
+    let path_match = route.plan.pick(&normalized_path);
     let Some(target) = path_match.pool.pick(crate::util::now()) else {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
@@ -463,7 +466,7 @@ pub async fn handle(
 
     // Si la regla lo pide, se quita el prefijo antes de reenviar.
     if path_match.strip && path_match.prefix != "/" {
-        if let Some(rest) = req.uri().path().strip_prefix(&path_match.prefix) {
+        if let Some(rest) = normalized_path.strip_prefix(&path_match.prefix) {
             let rest = if rest.is_empty() { "/" } else { rest };
             let query = req
                 .uri()
