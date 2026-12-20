@@ -285,6 +285,39 @@ fn validate_forward_auth(
     Ok(url.to_string())
 }
 
+/// Combinaciones de opciones del host que se excluyen entre sí.
+///
+/// Se validan para que no se guarden opciones que luego se ignorarían en
+/// silencio (por ejemplo HSTS sin HTTPS o SSL automático con un certificado
+/// concreto).
+fn validate_host_combinations(input: &ProxyHostInput) -> ApiResult<()> {
+    if input.auth_enabled && !input.ssl_enabled {
+        return Err(bad(
+            "para proteger un host con contraseña activa SSL: sin HTTPS las credenciales viajarían en claro",
+        ));
+    }
+    if input.mtls_enabled && !input.ssl_enabled {
+        return Err(bad(
+            "para exigir certificado de cliente (mTLS) activa SSL en el host",
+        ));
+    }
+    if input.ssl_auto && !input.ssl_enabled {
+        return Err(bad("SSL automático requiere SSL activado"));
+    }
+    if input.ssl_auto && input.certificate_id.is_some() {
+        return Err(bad(
+            "elige uno: SSL automático o un certificado concreto (no ambos)",
+        ));
+    }
+    if input.redirect_http && !input.ssl_enabled {
+        return Err(bad("redirigir HTTP → HTTPS requiere SSL activado"));
+    }
+    if input.hsts && !input.ssl_enabled {
+        return Err(bad("HSTS requiere SSL activado (solo aplica sobre HTTPS)"));
+    }
+    Ok(())
+}
+
 fn validate_host(input: ProxyHostInput, state: &AppState) -> ApiResult<ProxyHostInput> {
     let mut input = input;
     input.domains = normalize_domains(input.domains);
@@ -307,16 +340,7 @@ fn validate_host(input: ProxyHostInput, state: &AppState) -> ApiResult<ProxyHost
             return Err(bad(format!("el certificado {cert_id} no existe")));
         }
     }
-    if input.auth_enabled && !input.ssl_enabled {
-        return Err(bad(
-            "para proteger un host con contraseña activa SSL: sin HTTPS las credenciales viajarían en claro",
-        ));
-    }
-    if input.mtls_enabled && !input.ssl_enabled {
-        return Err(bad(
-            "para exigir certificado de cliente (mTLS) activa SSL en el host",
-        ));
-    }
+    validate_host_combinations(&input)?;
     input.forward_auth_url = validate_forward_auth(
         input.forward_auth_enabled,
         &input.forward_auth_url,
@@ -1425,5 +1449,59 @@ mod tests {
         assert!(validate_forward_auth(true, "http://app.test.local/verify", 0, &domains).is_err());
         // Timeout fuera de rango.
         assert!(validate_forward_auth(true, "http://auth.local/verify", 61, &domains).is_err());
+    }
+
+    fn host_input() -> ProxyHostInput {
+        host_to_input(&crate::test_support::proxy_host(1, &["a.test.local"], true))
+    }
+
+    #[test]
+    fn rechaza_combinaciones_incompatibles() {
+        // El fixture viene con SSL desactivado.
+        let base = host_input();
+
+        let mut input = base.clone();
+        input.ssl_enabled = true;
+        input.ssl_auto = true;
+        input.certificate_id = Some(3);
+        assert!(
+            validate_host_combinations(&input).is_err(),
+            "SSL automático + certificado concreto"
+        );
+        input.certificate_id = None;
+        assert!(validate_host_combinations(&input).is_ok());
+
+        let mut input = base.clone();
+        input.ssl_auto = true;
+        assert!(validate_host_combinations(&input).is_err(), "auto sin SSL");
+
+        let mut input = base.clone();
+        input.redirect_http = true;
+        assert!(
+            validate_host_combinations(&input).is_err(),
+            "redirect sin SSL"
+        );
+
+        let mut input = base.clone();
+        input.hsts = true;
+        assert!(validate_host_combinations(&input).is_err(), "HSTS sin SSL");
+
+        let mut input = base.clone();
+        input.auth_enabled = true;
+        assert!(validate_host_combinations(&input).is_err(), "auth sin SSL");
+
+        let mut input = base.clone();
+        input.mtls_enabled = true;
+        assert!(validate_host_combinations(&input).is_err(), "mTLS sin SSL");
+
+        // Con SSL activo, el resto es compatible.
+        let mut input = base;
+        input.ssl_enabled = true;
+        input.ssl_auto = true;
+        input.redirect_http = true;
+        input.hsts = true;
+        input.auth_enabled = true;
+        input.mtls_enabled = true;
+        assert!(validate_host_combinations(&input).is_ok());
     }
 }
