@@ -1,5 +1,6 @@
 mod acme;
 mod acme_limits;
+mod alloc;
 mod api;
 mod auth;
 mod ca;
@@ -58,6 +59,9 @@ use crate::{
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // Antes de crear trabajo pesado: limita las arenas del allocator.
+    alloc::tune();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()

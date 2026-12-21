@@ -20,18 +20,23 @@ pub fn hash_password(password: &str) -> anyhow::Result<String> {
     let salt_bytes = util::random_bytes(16);
     let salt =
         SaltString::encode_b64(&salt_bytes).map_err(|e| anyhow::anyhow!("sal inválida: {e}"))?;
-    Argon2::default()
+    let result = Argon2::default()
         .hash_password(password.as_bytes(), &salt)
         .map(|h| h.to_string())
-        .map_err(|e| anyhow::anyhow!("no se pudo hashear la contraseña: {e}"))
+        .map_err(|e| anyhow::anyhow!("no se pudo hashear la contraseña: {e}"));
+    // argon2id reserva ~19 MiB de trabajo: se devuelven al SO al terminar.
+    crate::alloc::trim();
+    result
 }
 
 pub fn verify_password(hash: &str, password: &str) -> bool {
-    PasswordHash::new(hash).ok().is_some_and(|parsed| {
+    let ok = PasswordHash::new(hash).ok().is_some_and(|parsed| {
         Argon2::default()
             .verify_password(password.as_bytes(), &parsed)
             .is_ok()
-    })
+    });
+    crate::alloc::trim();
+    ok
 }
 
 struct SessionEntry {
