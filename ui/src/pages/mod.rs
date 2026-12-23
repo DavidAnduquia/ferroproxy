@@ -1,4 +1,5 @@
 mod access_lists;
+mod account;
 mod acme;
 mod certificates;
 mod dashboard;
@@ -11,6 +12,7 @@ mod settings;
 mod streams;
 
 pub use access_lists::AccessLists;
+pub use account::Account;
 pub use acme::AcmeDns;
 pub use certificates::Certificates;
 pub use dashboard::Dashboard;

@@ -18,6 +18,8 @@ pub enum Page {
     Certificates,
     AcmeDns,
     Settings,
+    /// Cuenta del usuario de la sesión.
+    Account,
 }
 
 const CSS: &str = include_str!("style.css");
@@ -146,6 +148,7 @@ fn nav_icon(page: Page) -> Element {
                 path { d: "M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" }
             }
         },
+        Page::Account => user_icon(),
         Page::Settings => rsx! {
             svg {
                 view_box: "0 0 24 24",
@@ -235,7 +238,7 @@ fn Shell(page: Signal<Page>, session: Signal<Option<SessionUser>>) -> Element {
         (Page::Certificates, "Certificados"),
         (Page::AcmeDns, "Acme y DNS"),
         (Page::AccessLists(false), "Listas de acceso"),
-        (Page::Settings, "Ajustes"),
+        (Page::Settings, "Configuración"),
     ];
 
     rsx! {
@@ -303,20 +306,24 @@ fn Shell(page: Signal<Page>, session: Signal<Option<SessionUser>>) -> Element {
                     }
                 }
                 div { class: "spacer" }
-                div { class: "user",
-                    {user_icon()}
-                    span { "{username}" }
-                }
-                button {
-                    class: "nav",
-                    onclick: move |_| {
-                        spawn(async move {
-                            let _ = api::logout().await;
-                            session.set(None);
-                        });
-                    },
-                    {logout_icon()}
-                    span { "Cerrar sesión" }
+                div { class: "sidebar-foot",
+                    button {
+                        class: if is_active(page(), Page::Account) { "nav user active" } else { "nav user" },
+                        onclick: move |_| page.set(Page::Account),
+                        {user_icon()}
+                        span { "{username}" }
+                    }
+                    button {
+                        class: "nav",
+                        onclick: move |_| {
+                            spawn(async move {
+                                let _ = api::logout().await;
+                                session.set(None);
+                            });
+                        },
+                        {logout_icon()}
+                        span { "Cerrar sesión" }
+                    }
                 }
             }
             main { class: "content",
@@ -328,6 +335,7 @@ fn Shell(page: Signal<Page>, session: Signal<Option<SessionUser>>) -> Element {
                     Page::Certificates => rsx! { pages::Certificates {} },
                     Page::AcmeDns => rsx! { pages::AcmeDns {} },
                     Page::Settings => rsx! { pages::Settings {} },
+                    Page::Account => rsx! { pages::Account { username: username.clone() } },
                 }}
             }
         }
