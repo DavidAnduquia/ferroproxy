@@ -1,5 +1,6 @@
 mod api;
 mod fmt;
+mod icons;
 mod pages;
 mod spinner;
 mod theme;
@@ -204,7 +205,9 @@ fn Shell(page: Signal<Page>, session: Signal<Option<SessionUser>>) -> Element {
         .map(|user| user.username.clone())
         .unwrap_or_default();
 
-    // Sidebar móvil: toggle manual desde el botón flotante.
+    // Sidebar móvil: por defecto expandido y se alterna solo a mano.
+    // En escritorio el CSS de colapso no aplica, así que esta señal no cambia
+    // nada ahí. El estado se conserva al navegar entre pantallas.
     let mut compact = use_signal(|| false);
     let mut nav_more = use_signal(|| false);
 

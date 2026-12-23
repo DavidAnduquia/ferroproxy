@@ -3,6 +3,7 @@ use gloo_timers::future::TimeoutFuture;
 use shared::SettingsUpdate;
 
 use crate::api;
+use crate::icons::IconRefresh;
 use crate::spinner::{settle, LoadState, LoadingBar, RefreshNote};
 
 fn ca_label(url: &str) -> &'static str {
@@ -88,6 +89,7 @@ pub fn AcmeDns() -> Element {
                         refresh_state.set(LoadState::Idle);
                     });
                 },
+                IconRefresh {}
                 "Refrescar"
             }
             LoadingBar { state: refresh_state() }

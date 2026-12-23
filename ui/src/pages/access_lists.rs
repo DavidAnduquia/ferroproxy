@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 use shared::{AccessListInput, AccessMode, HostAuthUserInput};
 
 use crate::api;
+use crate::icons::IconPlus;
 
 /// Gestión de Access Lists reutilizables: usuarios (basic auth) y/o IPs.
 #[component]
@@ -86,6 +87,7 @@ pub fn AccessLists(create_on_open: bool) -> Element {
                     error.set(None);
                     show_form.set(true);
                 },
+                IconPlus {}
                 "Nueva lista"
             }
         }
@@ -180,7 +182,7 @@ pub fn AccessLists(create_on_open: bool) -> Element {
                     }
                 }
                 p { class: "muted small",
-                    "Los países solo se pueden evaluar si la petición llega a través de Cloudflare con «Confiar en cabeceras de Cloudflare» activado en Ajustes."
+                    "Los países solo se pueden evaluar si la petición llega a través de Cloudflare con «Confiar en cabeceras de Cloudflare» activado en Configuración."
                 }
                 div { class: "form-actions",
                     button { r#type: "submit", class: "primary", disabled: busy(),

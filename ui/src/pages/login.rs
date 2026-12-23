@@ -135,7 +135,7 @@ pub fn Login(on_login: EventHandler<SessionUser>) -> Element {
                         }
                     }
                 }
-                label { class: "check-inline",
+                label { class: "check-row spaced",
                     input {
                         r#type: "checkbox",
                         checked: remember(),

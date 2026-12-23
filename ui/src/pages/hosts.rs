@@ -3,6 +3,7 @@ use gloo_timers::future::TimeoutFuture;
 use shared::{HostAuthUserInput, PathRule, ProxyHost, ProxyHostInput, UpstreamTarget};
 
 use crate::api;
+use crate::icons::{IconPlus, IconRefresh};
 use crate::spinner::{settle, LoadState, LoadingBar, LoadingSpinner, RefreshNote};
 
 /// Check con ayuda contextual: el icono `?` muestra su propio tooltip al
@@ -354,6 +355,7 @@ pub fn Hosts(on_open_access: EventHandler<i64>) -> Element {
                         refresh_state.set(LoadState::Idle);
                     });
                 },
+                IconRefresh {}
                 "Refrescar"
             }
             LoadingBar { state: refresh_state() }
@@ -365,6 +367,7 @@ pub fn Hosts(on_open_access: EventHandler<i64>) -> Element {
                     show_advanced.set(false);
                     error.set(None);
                 },
+                IconPlus {}
                 "Nuevo host"
             }
         }
@@ -448,7 +451,7 @@ pub fn Hosts(on_open_access: EventHandler<i64>) -> Element {
                         }
                         CheckRow {
                             label: "Exigir certificado de cliente (mTLS)",
-                            tip: "Pide un certificado de cliente en el handshake TLS. Se confía en la CA configurada en Ajustes (o la CA interna si no hay otra). No afecta al login del panel. Requiere SSL activo.",
+                            tip: "Pide un certificado de cliente en el handshake TLS. Se confía en la CA configurada en Configuración (o la CA interna si no hay otra). No afecta al login del panel. Requiere SSL activo.",
                             checked: draft().mtls_enabled,
                             onchange: move |value| draft.write().mtls_enabled = value,
                         }
@@ -876,9 +879,9 @@ pub fn Hosts(on_open_access: EventHandler<i64>) -> Element {
                                     td {
                                         if host.ssl_enabled {
                                             if host.ssl_auto {
-                                                span { class: "badge ok", "SSL auto" }
+                                                span { class: "badge ssl", "SSL auto" }
                                             } else {
-                                                span { class: "badge ok", "SSL" }
+                                                span { class: "badge ssl", "SSL" }
                                             }
                                         } else {
                                             span { class: "badge", "sin SSL" }
@@ -895,9 +898,9 @@ pub fn Hosts(on_open_access: EventHandler<i64>) -> Element {
                                     }
                                     td {
                                         if host.enabled {
-                                            span { class: "badge ok", "activo" }
+                                            span { class: "badge status on", "activo" }
                                         } else {
-                                            span { class: "badge", "pausado" }
+                                            span { class: "badge status off", "pausado" }
                                         }
                                     }
                                     td { class: "actions right",

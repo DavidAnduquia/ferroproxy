@@ -83,6 +83,12 @@ html[data-theme="light"] {
 
 * { box-sizing: border-box; }
 
+/* Selección de texto con el acento del tema (como los botones primarios). */
+::selection {
+  background: var(--accent-2);
+  color: var(--primary-text);
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -125,7 +131,7 @@ a:hover { color: var(--accent-2-hover); text-decoration: underline; }
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 1rem .75rem;
+  padding: 1rem;
   gap: .25rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -152,12 +158,12 @@ a:hover { color: var(--accent-2-hover); text-decoration: underline; }
   border: 1px solid transparent;
   color: var(--muted);
   padding: .55rem .65rem;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font: inherit;
 }
 .nav svg { width: 17px; height: 17px; flex: 0 0 17px; }
-.nav:hover { background: var(--panel-2); color: var(--text); }
+.nav:hover { background: var(--panel); color: var(--text); }
 .nav.active {
   background: var(--soft-bg);
   border-color: var(--soft-border);
@@ -170,13 +176,25 @@ a:hover { color: var(--accent-2-hover); text-decoration: underline; }
   display: flex;
   align-items: center;
   gap: .55rem;
-  padding: .5rem .65rem;
+  padding: .35rem .5rem;
   color: var(--muted);
   font-size: .8rem;
-  border-top: 1px solid var(--border);
-  margin-top: .5rem;
 }
 .user svg { width: 17px; height: 17px; flex: 0 0 17px; }
+
+/* Bloque inferior del sidebar: plano, con divider recto a todo el ancho */
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  border-top: 1px solid var(--border);
+  padding-top: .5rem;
+}
+.sidebar-foot .user {
+  padding: .25rem .5rem;
+}
+.sidebar-foot > button.nav { width: 100%; }
 
 .content {
   flex: 1;
@@ -249,13 +267,23 @@ a:hover { color: var(--accent-2-hover); text-decoration: underline; }
 .stat .label a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* tables */
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .65rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 tbody td { vertical-align: middle; }
-th { color: var(--muted); font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; background: var(--panel-2); }
+th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; background: var(--panel-2); }
 tr:last-child td { border-bottom: 0; }
-td.actions { white-space: nowrap; }
+/* Resalta la fila bajo el cursor para leer tablas largas */
+tbody tr:hover td { background: var(--panel-2); }
+td.actions { white-space: nowrap; overflow: visible; }
 td.actions > button + button { margin-left: .5rem; }
 
 .actions-row {
@@ -277,9 +305,11 @@ td.actions > button + button { margin-left: .5rem; }
 }
 .actions-buttons {
   display: flex;
-  gap: .35rem;
+  gap: .5rem;
   align-items: center;
+  flex-wrap: nowrap;
 }
+.actions-buttons button { flex: 0 0 auto; border-radius: 10px; }
 
 /* forms */
 label { display: block; margin-bottom: .75rem; font-size: .85rem; color: var(--muted); }
@@ -290,12 +320,18 @@ input, select, textarea {
   background: var(--panel-2);
   border: 1px solid var(--border);
   color: var(--text);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: .5rem .6rem;
   font: inherit;
   outline: none;
 }
-input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent-2);
+  /* Anillo suave además del borde. */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 22%, transparent);
+}
+/* El anillo propio sustituye al outline global en los campos. */
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
 textarea { min-height: 80px; resize: vertical; }
 input[type="checkbox"] { width: auto; accent-color: var(--accent); }
 
@@ -349,7 +385,7 @@ input[type="checkbox"] { width: auto; accent-color: var(--accent); }
 
 button {
   font: inherit;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
@@ -357,6 +393,15 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--accent-hover); }
+/* Transiciones suaves solo si el usuario no pide menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .nav,
+  .tab,
+  tbody tr td {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+}
 button.primary {
   background: var(--accent-2-hover);
   border-color: var(--panel-2);
@@ -390,6 +435,7 @@ button:disabled { opacity: .55; cursor: default; }
   padding: .1rem .45rem;
   border-radius: 999px;
   font-size: .72rem;
+  font-weight: 600;
   border: 1px solid var(--border);
   color: var(--muted);
   white-space: nowrap;
@@ -399,8 +445,23 @@ button:disabled { opacity: .55; cursor: default; }
 .badge.err { color: var(--danger); border-color: var(--err-border); background: var(--err-bg); }
 .badge.accent { color: var(--badge-accent-text); border-color: var(--soft-border); background: var(--soft-bg); }
 
+/* SSL: teal suave */
+.badge.ssl { color: var(--accent-2); border-color: var(--soft-border); background: var(--soft-bg); }
+
+/* Estado con punto */
+.badge.status { display: inline-flex; align-items: center; gap: .3rem; }
+.badge.status::before {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge.status.on { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.badge.status.off { color: var(--muted); }
+
 /* alerts */
-.alert { border-radius: 8px; padding: .55rem .75rem; margin: .5rem 0 .75rem; font-size: .85rem; }
+.alert { border-radius: 10px; padding: .55rem .75rem; margin: .5rem 0 .75rem; font-size: .85rem; }
 .alert.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
 .alert.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
 
@@ -445,15 +506,12 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .password-toggle:hover { color: var(--text); }
 .password-toggle svg { width: 17px; height: 17px; }
-.check-inline {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
+/* Variante con separación y tono suave (login) sobre el check común */
+.check-row.spaced {
   margin: 0 0 .9rem;
   color: var(--muted);
   font-size: .85rem;
 }
-.check-inline input { width: auto; margin: 0; }
 
 .empty { color: var(--muted); padding: 1.5rem; text-align: center; }
 
@@ -468,36 +526,64 @@ button:disabled { opacity: .55; cursor: default; }
 .section-head { display: flex; align-items: center; gap: .5rem; margin-top: 1.5rem; margin-bottom: .75rem; }
 .section-head .section-title { margin: .25rem 0 .5rem; }
 .hint { color: var(--muted); font-size: .78rem; margin: -.4rem 0 .9rem; }
-.email-input { min-width: 320px; }
+/* Puede encogerse en pantallas estrechas en vez de forzar 320px */
+.email-input { min-width: 0; flex: 1 1 240px; }
 
 .stack > * + * { margin-top: 1rem; }
 .right { text-align: right; }
 .nowrap { white-space: nowrap; }
-.tag-list { display: flex; gap: .25rem; flex-wrap: wrap; }
+.tag-list { display: flex; gap: .25rem; flex-wrap: wrap; min-width: 0; }
+/* Dominios largos: se parten antes que recortarse */
+.tag-list .badge { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: .1rem .3rem;
   line-height: 0;
-  border-radius: 6px;
+  border-radius: 8px;
+  margin-left: .15rem;
 }
 .icon-btn svg { width: 14px; height: 14px; }
 
-/* Pestañas dentro de una sección */
-.tabs { display: flex; gap: .35rem; margin-bottom: .9rem; flex-wrap: wrap; }
+/* Botones de acción de cabecera: anchos, bajos, con icono */
+.page-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+}
+.page-head button svg { width: 16px; height: 16px; flex: 0 0 16px; }
+
+/* Pestañas en formato píldora dentro de un contenedor suave */
+.tabs {
+  display: inline-flex;
+  gap: .25rem;
+  padding: .25rem;
+  margin-bottom: .9rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
 .tab {
   padding: .35rem .85rem;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
+  /* Mismo tono que los labels de la tabla (DOMINIOS). */
   color: var(--muted);
+  font-weight: 500;
 }
 .tab.active {
   background: var(--panel);
   border-color: var(--border);
-  color: var(--text);
+  /* Mismo tono que el fondo del botón primario (Nuevo host). */
+  color: var(--accent-2);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
 }
 
 /* Indicador de "hay más ítems" en la navegación móvil */
@@ -518,6 +604,9 @@ button:disabled { opacity: .55; cursor: default; }
     gap: 0 .75rem;
     overflow: visible;
     position: relative;
+    /* 5 px de margen: la flecha flotante no se pega al contenido siguiente
+       (el margen separa el contenido, el padding habría movido la flecha). */
+    margin-bottom: 5px;
   }
   /* Columna izquierda: logo (≈70% del alto), Admin y cerrar sesión.
      Los tres ocupan el ancho completo de la columna y centran su contenido,
@@ -530,23 +619,22 @@ button:disabled { opacity: .55; cursor: default; }
     justify-content: center;
     align-items: center;
   }
-  .sidebar .user {
+  .sidebar-foot {
     grid-column: 1;
-    grid-row: 2;
-    width: 100%;
-    border: 0;
+    grid-row: 2 / span 2;
     margin: 0;
-    padding: .15rem .5rem;
+    align-self: end;
+  }
+  .sidebar-foot .user {
+    width: 100%;
+    padding: .2rem .4rem;
     justify-content: flex-start;
   }
-  .sidebar > button.nav {
-    grid-column: 1;
-    grid-row: 3;
+  .sidebar-foot > button.nav {
     width: 100%;
-    justify-self: stretch;
     justify-content: flex-start;
-    padding-inline: .5rem;
-    padding-block: .3rem;
+    padding-inline: .4rem;
+    padding-block: .25rem;
   }
   /* Columna derecha: los ítems de navegación, apilados. */
   /* Logo más grande en móvil: es la referencia visual de la columna. */
@@ -585,8 +673,7 @@ button:disabled { opacity: .55; cursor: default; }
   }
   /* Ocultamiento inteligente: al bajar, el logo se queda y la navegación
      muestra solo el ítem activo (el scroll se compensa desde el componente). */
-  .sidebar.compact .user,
-  .sidebar.compact > button.nav { display: none; }
+  .sidebar.compact .sidebar-foot { display: none; }
   .sidebar.compact nav .nav:not(.active) { display: none; }
   .sidebar.compact nav { justify-content: center; }
   /* Flecha flotante para mostrar/ocultar: centrada y medio fuera del borde
@@ -633,10 +720,8 @@ button:disabled { opacity: .55; cursor: default; }
   }
   .sidebar .spacer { display: none; }
   .content { padding: 1rem; min-height: 0; }
-}
 
-/* Login en móvil: cabe sin scroll y el logo sigue siendo protagonista. */
-@media (max-width: 760px) {
+  /* Login: cabe sin scroll y el logo sigue siendo protagonista. */
   .login-wrap { min-height: 100dvh; padding: .75rem; }
   .login-logo {
     width: auto;
@@ -649,7 +734,7 @@ button:disabled { opacity: .55; cursor: default; }
   .login { padding: 1rem; }
   .login-subtitle { margin: 0 0 .5rem; }
   .login label { margin-bottom: .5rem; }
-  .login .check-inline { margin-bottom: .5rem; }
+  .login .check-row.spaced { margin-bottom: .5rem; }
 }
 
 /* Pantallas bajas: el logo cede antes que el formulario. */

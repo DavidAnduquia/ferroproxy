@@ -5,6 +5,7 @@ use shared::{
     ManualCertificateInput,
 };
 
+use crate::icons::{IconPlus, IconRefresh};
 use crate::spinner::{settle, LoadState, LoadingBar, RefreshNote};
 use crate::{api, fmt};
 
@@ -191,6 +192,7 @@ pub fn Certificates() -> Element {
                         refresh_state.set(LoadState::Idle);
                     });
                 },
+                IconRefresh {}
                 "Refrescar"
             }
             LoadingBar { state: refresh_state() }
@@ -202,6 +204,7 @@ pub fn Certificates() -> Element {
             button {
                 class: "primary",
                 onclick: move |_| { show_form.set(!show_form()); show_manual.set(false); },
+                IconPlus {}
                 "Nuevo certificado"
             }
         }
@@ -292,7 +295,7 @@ pub fn Certificates() -> Element {
                         select {
                             value: challenge().as_str(),
                             onchange: move |event| challenge.set(ChallengeKind::from_str(&event.value())),
-                            option { value: ChallengeKind::DnsCloudflare.as_str(), "DNS-01 · Cloudflare (token en Ajustes)" }
+                            option { value: ChallengeKind::DnsCloudflare.as_str(), "DNS-01 · Cloudflare (token en Configuración)" }
                             option { value: ChallengeKind::Http01.as_str(), "HTTP-01 · puerto 80" }
                         }
                     }
